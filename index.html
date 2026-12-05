@@ -259,7 +259,7 @@ input[data-gk]{caret-color:transparent;cursor:pointer}input[data-gk].gact{border
 const $=id=>document.getElementById(id);
 const S=JSON.parse(localStorage.getItem('cfg')||'{}');
 const cfg=Object.assign({nombre:'',calidad:1600,titulo:'Receiving',camara:'environment',vibrar:true,sonido:true,empresa:'Acqualina',auto:true,volver:true,autoenv:true,idioma:'en',copia:true,msgf:true,sello:true,wlink:'',wabrir:true,empleados:[],nombreTs:0},S);
-const APP_VER='v263',APP_VER_FECHA='5 dic 2026';
+const APP_VER='v264',APP_VER_FECHA='5 dic 2026';
 const _ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 cfg.copia=false;
 if(!cfg.tema)cfg.tema='claro';
@@ -293,7 +293,9 @@ function buildMot(re){const mb=$('motbar'),mx=$('motx');$('morb').style.display=
 let specLoc='N',lowWarned=false;let curNS='';const setNS=()=>document.querySelectorAll('#aptbar [data-ns]').forEach(b=>b.classList.toggle('on',b.dataset.ns===curNS));
 let db,photos=[],hist=[],urls={},tab='fotos',stream=null,session=0;let delMode=false;const delSel=new Set(),lpMenu=p=>{modal(`<h3>Seleccionar para borrar</h3><button class="pk" id="lp1">Seleccionar esta foto</button><button class="pk" id="lp2">Seleccionar todas</button><button class="pk" id="lp3">Cancelar</button>`,close=>{$('lp1').onclick=()=>{close();delMode=true;delSel.add(p.id);draw()};$('lp2').onclick=()=>{close();delMode=true;photos.forEach(x=>delSel.add(x.id));draw()};$('lp3').onclick=close})};try{const t=sessionStorage.getItem('tabR');if(t){tab=t;sessionStorage.removeItem('tabR')}else{const k=JSON.parse(localStorage.getItem('tabKeep')||'null');if(k&&['fotos','hist','opc'].includes(k.tab)&&Date.now()-k.t<9e5)tab=k.tab}}catch(e){}
 const open=()=>new Promise((res,rej)=>{const r=indexedDB.open('fotos',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('p'))d.createObjectStore('p',{keyPath:'id'});if(!d.objectStoreNames.contains('h'))d.createObjectStore('h',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const tx=(st,m,f)=>new Promise((res,rej)=>{const t=db.transaction(st,m);const r=f(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)});
+// v264: iOS cierra la conexion de la base cuando la app queda en segundo plano;
+// antes eso fallaba y salia "poco espacio" aunque habia. Ahora se reabre y reintenta.
+const tx=(st,m,f)=>new Promise((res,rej)=>{const run=again=>{let t;try{t=db.transaction(st,m)}catch(e){if(again){open().then(d=>{db=d;run(false)}).catch(rej)}else rej(e);return}let r;try{r=f(t.objectStore(st))}catch(e){rej(e);return}t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'))};run(true)});
 function toast(m){const w=$('toast'),er=/No se pudo|Sin internet|Pon |Escribe|Elige|no están|no puede/i.test(m);const c=document.createElement('div');c.className='tc'+(er?' er':'');c.innerHTML='<i>'+(er?'!':'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.12em"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>')+'</i><span></span>';c.lastChild.textContent=m;while(w.children.length>=3)w.firstChild.remove();w.appendChild(c);setTimeout(()=>{c.classList.add('out');setTimeout(()=>c.remove(),300)},2800)}
 const fD=ts=>new Date(ts).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'});
 const fT=ts=>new Date(ts).toLocaleTimeString(LOC(),{hour:'numeric',minute:'2-digit',hour12:true}).replace(/\s/g,' ').toUpperCase().replace('A. M.','AM').replace('P. M.','PM');
@@ -329,7 +331,7 @@ async function restore(id){const h=hist.find(x=>String(x.id)===String(id));if(!h
  for(let i=0;i<h.blobs.length;i++){const f=(h.info||[])[i]||{ts:h.id,por:h.nombre};await tx('p','readwrite',s=>s.put({id:Date.now()+Math.random()+i,ts:f.ts,t0:Date.now(),por:f.por||h.nombre||'',apt:f.apt||'',ns:f.ns||'',nt:f.nt||'',ntx:f.ntx||'',loc:f.loc||'',blob:h.blobs[i],on:!bin,g:true}))}
  await tx('h','readwrite',s=>s.delete(h.id));hTab='pend';await load();toast('Restaurada')}
 let lowMB=null;
-function chkSpace(){try{navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>{if(!e||!e.quota)return;const f=Math.round((e.quota-(e.usage||0))/1048576),was=lowMB;lowMB=f<300?f:null;if(was!==lowMB&&typeof draw==='function')draw()}).catch(()=>{})}catch(e){}}
+function chkSpace(){try{navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>{if(!e||!e.quota)return;const f=Math.round((e.quota-(e.usage||0))/1048576),was=lowMB;lowMB=f<100?f:null;if(was!==lowMB&&typeof draw==='function')draw()}).catch(()=>{})}catch(e){}}
 ['gesturestart','gesturechange','gestureend'].forEach(g=>document.addEventListener(g,e=>e.preventDefault()));
 let bkSnooze=false;const bkDue=()=>isIOS()&&!bkSnooze&&photos.some(p=>!p.g)&&Date.now()-(cfg.bk||0)>72e6;
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#bkgo,#bkno');if(!t)return;if(t.id==='bkno'){bkSnooze=true;draw();return}
@@ -733,7 +735,7 @@ $('shut').onclick=async()=>{
  if(cfg.vibrar&&navigator.vibrate)navigator.vibrate(30);
  const id=Date.now()+Math.random(),ts=Math.floor(id);
  const apt=(curPH+(($('apt').value||lastApt||'')).trim()).toUpperCase(),ap=aptL({apt,ns:curNS});const b=await blobOf(v,v.videoWidth,v.videoHeight,cfg.calidad,.85,cfg.sello&&!spec?stampTxt(ts,cfg.nombre,ap):null);
- if(!spec&&curNS){cfg.lns={v:curNS,t:Date.now()};save()}try{recSave(apt,spec?specLoc:curNS);recDraw()}catch(e){}try{await tx('p','readwrite',s=>s.put({id,ts,t0:Date.now(),por:cfg.nombre||'',apt,ns:curNS,loc:spec?specLoc:'',nt:spec?camNt:'',ntx:spec&&camNt==='cu'?camTx:'',blob:b,on:true,g:false}))}catch(e){toast('No se pudo guardar la foto (poco espacio)');return}
+ if(!spec&&curNS){cfg.lns={v:curNS,t:Date.now()};save()}try{recSave(apt,spec?specLoc:curNS);recDraw()}catch(e){}try{await tx('p','readwrite',s=>s.put({id,ts,t0:Date.now(),por:cfg.nombre||'',apt,ns:curNS,loc:spec?specLoc:'',nt:spec?camNt:'',ntx:spec&&camNt==='cu'?camTx:'',blob:b,on:true,g:false}))}catch(e){toast(e&&e.name==='QuotaExceededError'?'No se pudo guardar la foto (poco espacio)':'No se pudo guardar la foto ('+((e&&e.name)||'error')+'). Toca la cámara otra vez');return}
  if(spec)specIds.push(id);else sessIds.push(id);$('count').textContent=++session;chkSpace();if(lowMB!==null&&!lowWarned){lowWarned=true;toast('Poco espacio en el teléfono ('+lowMB+' MB libres)');try{navigator.vibrate&&navigator.vibrate([100,60,100,60,100])}catch(e){}}
  const th=document.createElement('div');th.className='th';const im=new Image();im.src=URL.createObjectURL(b);const nb=document.createElement('span');nb.textContent=session;th.append(im,nb);{const tl=document.createElement('i');tl.className='tl';tl.textContent=ap||'sin apt';if(!ap)tl.classList.add('no');th.appendChild(tl)}th.dataset.id=id;thHold(th,id);$('strip').appendChild(th);$('strip').scrollLeft=$('strip').scrollWidth;
  if(!isIOS()&&cfg.cpg!==false){try{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='Receiving_'+String(id).replace('.','_')+'.jpg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){}}

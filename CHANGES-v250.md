@@ -55,3 +55,6 @@ En Android `navigator.share` resuelve al elegir WhatsApp, no al pulsar Enviar; u
 # v263
 - Auto-actualizacion: al abrir, al volver a la app y cada 10 min se revisa sw.js; si hay version nueva se baja y la app se recarga sola (no con camara abierta ni envio en curso). Solo si hay version nueva. Aplica desde esta version en adelante.
 - Inicio: las flores del fondo ya no se montan sobre el titulo (degradado arriba).
+
+# v264
+- 'No se pudo guardar la foto (poco espacio)' salia aunque habia espacio: iOS cierra la conexion de la base al pasar la app a segundo plano y cualquier fallo se reportaba como falta de espacio. Ahora tx reabre la base y reintenta; el mensaje de poco espacio solo sale si es QuotaExceededError; aviso de poco espacio baja de 300 a 100 MB.
