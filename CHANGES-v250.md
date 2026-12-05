@@ -48,3 +48,6 @@ En Android `navigator.share` resuelve al elegir WhatsApp, no al pulsar Enviar; u
 - Enviadas: fecha grande arriba de cada grupo; boton Compartir grande (48 px, ancho del grupo).
 - Fotos de Enviadas: miniaturas con reintentos y respaldo desde la foto guardada; visor carga primero la miniatura y la foto completa solo de la actual y vecinas (antes cargaba todas a la vez y salia imagen rota).
 - Quitada la copia de seguridad. Opciones > 'Descargar todas las fotos al telefono' (pendientes + enviadas guardadas, grupos de 25).
+
+# v261
+- Camara pequena: se quita el alto forzado por JS (podia quedarse con un alto menor del iPhone al abrir), la camara usa 100dvh y en iPhone instalado un alto minimo igual al de la pantalla; se reajusta al empezar el video, al volver a la app y al girar.
