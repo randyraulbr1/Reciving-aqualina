@@ -51,3 +51,7 @@ En Android `navigator.share` resuelve al elegir WhatsApp, no al pulsar Enviar; u
 
 # v261
 - Camara pequena: se quita el alto forzado por JS (podia quedarse con un alto menor del iPhone al abrir), la camara usa 100dvh y en iPhone instalado un alto minimo igual al de la pantalla; se reajusta al empezar el video, al volver a la app y al girar.
+
+# v263
+- Auto-actualizacion: al abrir, al volver a la app y cada 10 min se revisa sw.js; si hay version nueva se baja y la app se recarga sola (no con camara abierta ni envio en curso). Solo si hay version nueva. Aplica desde esta version en adelante.
+- Inicio: las flores del fondo ya no se montan sobre el titulo (degradado arriba).
