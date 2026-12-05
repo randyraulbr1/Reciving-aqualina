@@ -43,3 +43,8 @@ En Android `navigator.share` resuelve al elegir WhatsApp, no al pulsar Enviar; u
 
 # v258
 - Vuelve al compartir de la v237: UN solo compartir con todas las fotos + lista como texto, sin pantalla previa, sin title, sin recortar texto. Se quita el texto-primero de la v257 (2 toques).
+
+# v259
+- Enviadas: fecha grande arriba de cada grupo; boton Compartir grande (48 px, ancho del grupo).
+- Fotos de Enviadas: miniaturas con reintentos y respaldo desde la foto guardada; visor carga primero la miniatura y la foto completa solo de la actual y vecinas (antes cargaba todas a la vez y salia imagen rota).
+- Quitada la copia de seguridad. Opciones > 'Descargar todas las fotos al telefono' (pendientes + enviadas guardadas, grupos de 25).
